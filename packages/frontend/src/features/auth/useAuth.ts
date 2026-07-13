@@ -42,7 +42,7 @@ export function useLogout() {
     mutationFn: () => logout(),
     onSuccess: () => {
       queryClient.clear();
-      router.push("/login");
+      router.replace("/login");
     },
   });
 }
