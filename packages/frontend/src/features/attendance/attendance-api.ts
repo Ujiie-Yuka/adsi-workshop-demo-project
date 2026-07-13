@@ -57,11 +57,8 @@ export function clockOut(employeeId: string): Promise<AttendanceRecordResponse> 
   );
 }
 
-export function saveMemo(employeeId: string, memo: string): Promise<AttendanceRecordResponse> {
-  return apiClient.put<AttendanceRecordResponse>(
-    `/api/attendance/memo?employeeId=${employeeId}`,
-    { memo },
-  );
+export function saveMemo(memo: string): Promise<AttendanceRecordResponse> {
+  return apiClient.put<AttendanceRecordResponse>("/api/attendance/memo", { memo });
 }
 
 export function fetchTodayStatus(employeeId: string): Promise<TodayStatusResponse> {

@@ -9,6 +9,8 @@ import com.example.attendance.attendance.dto.TodayStatusResponse;
 import com.example.attendance.attendance.service.AttendanceService;
 import com.example.attendance.common.config.CorsConfig;
 import com.example.attendance.common.config.SecurityConfig;
+import com.example.attendance.common.config.security.EmployeeUserDetails;
+import com.example.attendance.employee.entity.Role;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,9 +30,12 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -73,7 +78,8 @@ class AttendanceControllerTest {
                 LocalDate.of(2025, 1, 15),
                 Instant.parse("2025-01-15T00:00:00Z"),
                 null,
-                false
+                false,
+                null
         );
         when(attendanceService.clockIn(EMPLOYEE_ID)).thenReturn(response);
 
@@ -94,7 +100,8 @@ class AttendanceControllerTest {
                 LocalDate.of(2025, 1, 15),
                 Instant.parse("2025-01-14T23:00:00Z"),
                 Instant.parse("2025-01-15T08:00:00Z"),
-                false
+                false,
+                null
         );
         when(attendanceService.clockOut(EMPLOYEE_ID)).thenReturn(response);
 
@@ -118,6 +125,37 @@ class AttendanceControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("NOT_CLOCKED_IN"))
                 .andExpect(jsonPath("$.records").isArray());
+    }
+
+    @Test
+    @DisplayName("PUT /api/attendance/memo は認証ユーザーの備考を保存して200を返す")
+    void saveMemo_validRequest_returns200() throws Exception {
+        // Arrange
+        var principal = new EmployeeUserDetails(
+                "tanaka@example.com", "hashed", true,
+                List.of(() -> "ROLE_EMPLOYEE"),
+                new EmployeeUserDetails.EmployeeInfo(
+                        EMPLOYEE_ID, "田中太郎",
+                        UUID.randomUUID(), "開発部",
+                        Role.EMPLOYEE, false));
+
+        var response = new AttendanceRecordResponse(
+                UUID.randomUUID(),
+                LocalDate.of(2025, 1, 15),
+                Instant.parse("2025-01-14T23:00:00Z"),
+                null,
+                false,
+                "電車遅延"
+        );
+        when(attendanceService.saveMemo(eq(EMPLOYEE_ID), eq("電車遅延"))).thenReturn(response);
+
+        // Act & Assert
+        mockMvc.perform(put("/api/attendance/memo")
+                        .with(user(principal))
+                        .contentType("application/json")
+                        .content("{\"memo\":\"電車遅延\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.memo").value("電車遅延"));
     }
 
     @Test

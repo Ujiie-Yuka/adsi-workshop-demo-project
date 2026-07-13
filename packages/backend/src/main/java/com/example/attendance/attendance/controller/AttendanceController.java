@@ -6,8 +6,10 @@ import com.example.attendance.attendance.dto.MemoRequest;
 import com.example.attendance.attendance.dto.TeamMemberSummaryResponse;
 import com.example.attendance.attendance.dto.TodayStatusResponse;
 import com.example.attendance.attendance.service.AttendanceService;
+import com.example.attendance.common.config.security.EmployeeUserDetails;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -43,9 +45,9 @@ public class AttendanceController {
 
     @PutMapping("/memo")
     public AttendanceRecordResponse saveMemo(
-            @RequestParam UUID employeeId,
+            @AuthenticationPrincipal EmployeeUserDetails principal,
             @Valid @RequestBody MemoRequest request) {
-        return attendanceService.saveMemo(employeeId, request.memo());
+        return attendanceService.saveMemo(principal.getEmployeeId(), request.memo());
     }
 
     @GetMapping("/today")

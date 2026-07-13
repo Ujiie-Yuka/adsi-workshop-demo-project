@@ -50,16 +50,15 @@ export function ClockButtons() {
   const clockOutMutation = useClockOut();
   const saveMemoMutation = useSaveMemo();
   const [memo, setMemo] = useState("");
+  const [isDirty, setIsDirty] = useState(false);
 
   const lastRecord = todayStatus?.records[todayStatus.records.length - 1];
 
   useEffect(() => {
-    if (lastRecord?.memo) {
-      setMemo(lastRecord.memo);
-    } else {
-      setMemo("");
+    if (!isDirty) {
+      setMemo(lastRecord?.memo ?? "");
     }
-  }, [lastRecord?.memo]);
+  }, [lastRecord?.memo, isDirty]);
 
   if (isLoading) {
     return (
@@ -98,7 +97,7 @@ export function ClockButtons() {
           <textarea
             id="memo-input"
             value={memo}
-            onChange={(e) => setMemo(e.target.value)}
+            onChange={(e) => { setMemo(e.target.value); setIsDirty(true); }}
             maxLength={200}
             rows={3}
             placeholder="遅刻理由等の備考を入力（任意・200文字以内）"
@@ -108,7 +107,7 @@ export function ClockButtons() {
             <span className="text-xs text-muted-foreground">{memo.length}/200</span>
             <button
               type="button"
-              onClick={() => saveMemoMutation.mutate(memo)}
+              onClick={() => saveMemoMutation.mutate(memo, { onSuccess: () => setIsDirty(false) })}
               disabled={saveMemoMutation.isPending}
               className="rounded-lg bg-pink-500 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-pink-600 active:bg-pink-700 disabled:bg-gray-200 disabled:text-gray-400"
             >
