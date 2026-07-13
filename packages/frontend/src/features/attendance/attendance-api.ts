@@ -6,6 +6,7 @@ export interface AttendanceRecordResponse {
   clockIn: string;
   clockOut: string | null;
   corrected: boolean;
+  memo: string | null;
 }
 
 export interface TodayStatusResponse {
@@ -53,6 +54,13 @@ export function clockIn(employeeId: string): Promise<AttendanceRecordResponse> {
 export function clockOut(employeeId: string): Promise<AttendanceRecordResponse> {
   return apiClient.post<AttendanceRecordResponse>(
     `/api/attendance/clock-out?employeeId=${employeeId}`,
+  );
+}
+
+export function saveMemo(employeeId: string, memo: string): Promise<AttendanceRecordResponse> {
+  return apiClient.put<AttendanceRecordResponse>(
+    `/api/attendance/memo?employeeId=${employeeId}`,
+    { memo },
   );
 }
 

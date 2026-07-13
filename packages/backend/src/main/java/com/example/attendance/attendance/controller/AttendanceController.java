@@ -2,12 +2,16 @@ package com.example.attendance.attendance.controller;
 
 import com.example.attendance.attendance.dto.AttendanceHistoryResponse;
 import com.example.attendance.attendance.dto.AttendanceRecordResponse;
+import com.example.attendance.attendance.dto.MemoRequest;
 import com.example.attendance.attendance.dto.TeamMemberSummaryResponse;
 import com.example.attendance.attendance.dto.TodayStatusResponse;
 import com.example.attendance.attendance.service.AttendanceService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -35,6 +39,13 @@ public class AttendanceController {
     @PostMapping("/clock-out")
     public AttendanceRecordResponse clockOut(@RequestParam UUID employeeId) {
         return attendanceService.clockOut(employeeId);
+    }
+
+    @PutMapping("/memo")
+    public AttendanceRecordResponse saveMemo(
+            @RequestParam UUID employeeId,
+            @Valid @RequestBody MemoRequest request) {
+        return attendanceService.saveMemo(employeeId, request.memo());
     }
 
     @GetMapping("/today")

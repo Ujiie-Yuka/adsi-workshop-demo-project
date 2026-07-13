@@ -14,6 +14,8 @@ public interface AttendanceService {
 
     AttendanceRecordResponse clockOut(UUID employeeId);
 
+    AttendanceRecordResponse saveMemo(UUID employeeId, String memo);
+
     TodayStatusResponse getTodayStatus(UUID employeeId);
 
     AttendanceHistoryResponse getHistory(UUID employeeId, String month);
