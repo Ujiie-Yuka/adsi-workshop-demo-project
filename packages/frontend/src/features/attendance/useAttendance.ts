@@ -9,6 +9,7 @@ import {
   fetchHistory,
   fetchTeamAttendance,
   fetchTodayStatus,
+  saveMemo,
 } from "./attendance-api";
 
 const TODAY_STATUS_KEY = ["attendance", "today"] as const;
@@ -32,7 +33,10 @@ export function useClockIn() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: () => clockIn(user!.id),
+    mutationFn: () => {
+      if (!user) throw new Error("認証されていません");
+      return clockIn(user.id);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: TODAY_STATUS_KEY });
       toast.success("出勤を記録しました");
@@ -45,10 +49,25 @@ export function useClockOut() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: () => clockOut(user!.id),
+    mutationFn: () => {
+      if (!user) throw new Error("認証されていません");
+      return clockOut(user.id);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: TODAY_STATUS_KEY });
       toast.success("退勤を記録しました");
+    },
+  });
+}
+
+export function useSaveMemo() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (memo: string) => saveMemo(memo),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: TODAY_STATUS_KEY });
+      toast.success("備考を保存しました");
     },
   });
 }

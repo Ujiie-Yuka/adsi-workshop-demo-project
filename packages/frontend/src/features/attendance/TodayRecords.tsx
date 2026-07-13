@@ -36,15 +36,20 @@ export function TodayRecords() {
         {records.map((record) => (
           <div
             key={record.id}
-            className="flex items-center justify-between text-sm py-1.5 border-b last:border-b-0"
+            className="flex items-center justify-between text-sm py-1.5 border-b last:border-b-0 gap-3"
           >
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 shrink-0">
               <span className="font-medium">{formatTime(record.clockIn)}</span>
               <span className="text-muted-foreground">~</span>
               <span className="font-medium">
                 {record.clockOut ? formatTime(record.clockOut) : "--:--"}
               </span>
             </div>
+            {record.memo && (
+              <span className="text-muted-foreground text-xs break-words min-w-0">
+                {record.memo}
+              </span>
+            )}
             {record.corrected && <Badge variant="outline">修正済み</Badge>}
           </div>
         ))}

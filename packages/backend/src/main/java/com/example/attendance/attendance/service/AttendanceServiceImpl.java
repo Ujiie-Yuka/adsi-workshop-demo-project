@@ -70,6 +70,19 @@ public class AttendanceServiceImpl implements AttendanceService {
 
     @Override
     @Transactional
+    public AttendanceRecordResponse saveMemo(UUID employeeId, String memo) {
+        var today = LocalDate.now(clock);
+        var record = attendanceRepository.findByEmployeeIdAndWorkDateAndClockOutIsNull(employeeId, today)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "勤務中の打刻レコードがありません"));
+
+        record.setMemo(memo);
+        var saved = attendanceRepository.save(record);
+        log.info("Memo saved for employee={} date={}", employeeId, today);
+        return AttendanceRecordResponse.from(saved);
+    }
+
+    @Override
+    @Transactional
     public AttendanceRecordResponse clockOut(UUID employeeId) {
         var today = LocalDate.now(clock);
         var record = attendanceRepository.findByEmployeeIdAndWorkDateAndClockOutIsNull(employeeId, today)

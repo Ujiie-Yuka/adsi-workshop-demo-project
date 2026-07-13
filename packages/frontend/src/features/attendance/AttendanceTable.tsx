@@ -15,6 +15,11 @@ function lastClockOut(day: DailyAttendanceResponse): string {
   return last?.clockOut ? formatTime(last.clockOut) : "--:--";
 }
 
+function getMemo(day: DailyAttendanceResponse): string | null {
+  const memos = day.records.map((r) => r.memo).filter(Boolean);
+  return memos.length > 0 ? memos.join(" / ") : null;
+}
+
 function hasCorrected(day: DailyAttendanceResponse): boolean {
   return day.records.some((r) => r.corrected);
 }
@@ -49,6 +54,14 @@ const columns: Column<DailyAttendanceResponse>[] = [
     key: "overtimeMinutes",
     header: "残業",
     render: (day) => (day.overtimeMinutes > 0 ? formatMinutes(day.overtimeMinutes) : "-"),
+  },
+  {
+    key: "memo",
+    header: "備考",
+    render: (day) => {
+      const memo = getMemo(day);
+      return memo ? <span className="text-xs break-words">{memo}</span> : null;
+    },
   },
   {
     key: "corrected",

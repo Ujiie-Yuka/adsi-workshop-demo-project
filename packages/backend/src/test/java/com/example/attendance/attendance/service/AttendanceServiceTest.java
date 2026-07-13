@@ -203,6 +203,49 @@ class AttendanceServiceTest {
     }
 
     @Nested
+    @DisplayName("備考保存")
+    class SaveMemo {
+
+        @Test
+        @DisplayName("勤務中の社員が備考を保存できる")
+        void saveMemo_clockedIn_updatesMemo() {
+            // Arrange
+            var openRecord = AttendanceRecord.builder()
+                    .id(UUID.randomUUID())
+                    .employee(employee)
+                    .workDate(TODAY_TOKYO)
+                    .clockIn(Instant.parse("2025-01-14T23:00:00Z"))
+                    .build();
+            when(attendanceRepository.findByEmployeeIdAndWorkDateAndClockOutIsNull(employee.getId(), TODAY_TOKYO))
+                    .thenReturn(Optional.of(openRecord));
+            when(attendanceRepository.save(any(AttendanceRecord.class)))
+                    .thenAnswer(invocation -> invocation.getArgument(0));
+
+            // Act
+            var result = service.saveMemo(employee.getId(), "電車遅延のため10分遅刻");
+
+            // Assert
+            assertThat(result.memo()).isEqualTo("電車遅延のため10分遅刻");
+            var captor = ArgumentCaptor.forClass(AttendanceRecord.class);
+            verify(attendanceRepository).save(captor.capture());
+            assertThat(captor.getValue().getMemo()).isEqualTo("電車遅延のため10分遅刻");
+        }
+
+        @Test
+        @DisplayName("勤務中レコードがない場合はエラー")
+        void saveMemo_notClockedIn_throwsBadRequest() {
+            // Arrange
+            when(attendanceRepository.findByEmployeeIdAndWorkDateAndClockOutIsNull(employee.getId(), TODAY_TOKYO))
+                    .thenReturn(Optional.empty());
+
+            // Act & Assert
+            assertThatThrownBy(() -> service.saveMemo(employee.getId(), "テストメモ"))
+                    .isInstanceOf(ResponseStatusException.class)
+                    .hasMessageContaining("勤務中の打刻レコードがありません");
+        }
+    }
+
+    @Nested
     @DisplayName("勤怠履歴取得")
     class GetHistory {
 

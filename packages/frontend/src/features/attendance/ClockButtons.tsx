@@ -4,7 +4,7 @@ import { LogIn, LogOut } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatTime } from "./format";
-import { useClockIn, useClockOut, useTodayStatus } from "./useAttendance";
+import { useClockIn, useClockOut, useSaveMemo, useTodayStatus } from "./useAttendance";
 
 function CurrentTime() {
   const [now, setNow] = useState(() => new Date());
@@ -48,6 +48,17 @@ export function ClockButtons() {
   const { data: todayStatus, isLoading } = useTodayStatus();
   const clockInMutation = useClockIn();
   const clockOutMutation = useClockOut();
+  const saveMemoMutation = useSaveMemo();
+  const [memo, setMemo] = useState("");
+  const [isDirty, setIsDirty] = useState(false);
+
+  const lastRecord = todayStatus?.records[todayStatus.records.length - 1];
+
+  useEffect(() => {
+    if (!isDirty) {
+      setMemo(lastRecord?.memo ?? "");
+    }
+  }, [lastRecord?.memo, isDirty]);
 
   if (isLoading) {
     return (
@@ -63,11 +74,9 @@ export function ClockButtons() {
   }
 
   const status = todayStatus?.status ?? "NOT_CLOCKED_IN";
-  const canClockIn = status === "NOT_CLOCKED_IN";
+  const canClockIn = status !== "CLOCKED_IN";
   const canClockOut = status === "CLOCKED_IN";
   const isPending = clockInMutation.isPending || clockOutMutation.isPending;
-
-  const lastRecord = todayStatus?.records[todayStatus.records.length - 1];
 
   return (
     <div className="rounded-lg border p-6 space-y-4">
@@ -80,6 +89,33 @@ export function ClockButtons() {
           </span>
         )}
       </div>
+      {status === "CLOCKED_IN" && (
+        <div className="max-w-md mx-auto space-y-2">
+          <label htmlFor="memo-input" className="text-sm font-medium">
+            備考
+          </label>
+          <textarea
+            id="memo-input"
+            value={memo}
+            onChange={(e) => { setMemo(e.target.value); setIsDirty(true); }}
+            maxLength={200}
+            rows={3}
+            placeholder="遅刻理由等の備考を入力（任意・200文字以内）"
+            className="w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring"
+          />
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-muted-foreground">{memo.length}/200</span>
+            <button
+              type="button"
+              onClick={() => saveMemoMutation.mutate(memo, { onSuccess: () => setIsDirty(false) })}
+              disabled={saveMemoMutation.isPending}
+              className="rounded-lg bg-pink-500 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-pink-600 active:bg-pink-700 disabled:bg-gray-200 disabled:text-gray-400"
+            >
+              {saveMemoMutation.isPending ? "保存中..." : "保存"}
+            </button>
+          </div>
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-4 max-w-md mx-auto">
         <button
           type="button"
